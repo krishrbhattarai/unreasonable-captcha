@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Unreasonable CAPTCHA</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+
+<body>
+  <div class="container">
+    <nav class="site-nav" aria-label="Verification Controls">
+      <div class="nav-brand">
+        <span class="small-caps">reSoulcha // verifier-9</span>
+        <span id="riskReadout" class="risk-readout">Bot Risk: <strong id="suspicionText">50%</strong></span>
+      </div>
+
+      <div class="nav-links">
+        <select id="difficultySelect" class="inline-select" aria-label="Difficulty Mode">
+          <option value="standard">Bureaucratic</option>
+          <option value="unhinged" selected>Unhinged</option>
+          <option value="merciless">Merciless</option>
+        </select>
+
+        <button id="modeBadgeBtn" class="link-btn gold" type="button" title="Configure Gemini API key and model">
+          <span id="modeBadgeText">Demo Judge</span>
+        </button>
+
+        <button id="muteBtn" class="link-btn" type="button" aria-label="Toggle sound effects">
+          SFX: On
+        </button>
+      </div>
+    </nav>
+
+    <main>
+      <!-- STAGE 1: THE DECEPTIVE CHECKBOX -->
+      <section id="introView" class="intro-wrap">
+        <div class="intro-kicker small-caps">bureau of human verification — form 404-b</div>
+        <h1>Prove you are not a polite script.</h1>
+        <hr class="break-big" />
+        <p class="intro-sub">
+          Traffic lights are too easy. Survive five reasonable multimodal audits to claim probable humanity.
+        </p>
+
+        <div id="startCaptchaBtn" class="classic-captcha-box" role="button" tabindex="0" aria-label="I am not a robot">
+          <div class="captcha-check-left">
+            <div id="introCheckbox" class="captcha-checkbox"></div>
+            <span class="captcha-label">I am not a robot</span>
+          </div>
+          <div class="captcha-brand">
+            <svg viewBox="-4 0 40 32" fill="none" aria-hidden="true">
+              <path d="M16 4A12 12 0 0 1 27.6 13H22l6 6 6-6h-3.4A15 15 0 0 0 16 1v3Z" fill="#74002d" />
+              <path d="M16 28A12 12 0 0 1 4.4 19H10L4 13-2 19h3.4A15 15 0 0 0 16 31v-3Z" fill="#7e4b14" />
+            </svg>
+            <span>reSoulcha</span>
+          </div>
+        </div>
+
+        <div id="introStatus" class="intro-status"></div>
+      </section>
+
+      <!-- STAGE 2: CHALLENGE GAUNTLET -->
+      <section id="challengeView" class="hidden">
+        <div id="stepperBar" class="stepper-bar">
+          <span class="step-chip" data-step="0">i. sketch</span>
+          <span class="step-chip" data-step="1">ii. text</span>
+          <span class="step-chip" data-step="2">iii. panic</span>
+          <span class="step-chip" data-step="3">iv. audio</span>
+          <span class="step-chip" data-step="4">v. face</span>
+        </div>
+
+        <div class="challenge-meta-row">
+          <span id="challengeBadge" class="challenge-badge small-caps">round 1 of 5</span>
+          <button id="shufflePromptBtn" class="link-btn" type="button">Shuffle prompt</button>
+        </div>
+
+        <h2 id="challengePrompt">Loading prompt...</h2>
+        <p id="challengeHint" class="challenge-hint"></p>
+        <p id="stageFeedback" class="stage-feedback"></p>
+
+        <!-- DRAW WORKSPACE -->
+        <div id="drawWorkspace" class="workspace-panel hidden">
+          <div class="toolbar-row">
+            <div class="tool-group" id="colorSwatches">
+              <button class="swatch selected" data-color="#000000" style="background:#000000" type="button"
+                aria-label="Black ink"></button>
+              <button class="swatch" data-color="#74002d" style="background:#74002d" type="button"
+                aria-label="Wine ink"></button>
+              <button class="swatch" data-color="#7e4b14" style="background:#7e4b14" type="button"
+                aria-label="Gold ink"></button>
+              <button class="swatch" data-color="#373737" style="background:#373737" type="button"
+                aria-label="Gray ink"></button>
+            </div>
+            <div class="tool-group">
+              <button class="btn active" data-size="4" type="button">Fine</button>
+              <button class="btn" data-size="9" type="button">Bold</button>
+              <button id="drawUndoBtn" class="btn" type="button">Undo</button>
+              <button id="drawClearBtn" class="btn" type="button">Clear</button>
+            </div>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="drawCanvas" class="draw-canvas" width="580" height="300"></canvas>
+          </div>
+          <div class="telemetry-strip">
+            <span id="drawTelemetry">Strokes: 0 // Ink: 0.0%</span>
+            <span>Draw directly inside frame</span>
+          </div>
+        </div>
+
+        <!-- TEXT WORKSPACE -->
+        <div id="textWorkspace" class="workspace-panel hidden">
+          <textarea id="textResponseInput" class="text-input-area"
+            placeholder="Write something no polite language model would volunteer..." maxlength="400"></textarea>
+          <div class="telemetry-strip">
+            <span id="textWordBadge" class="word-counter warn">0 words</span>
+            <span id="textConstraintLabel">Target: 6–14 words</span>
+          </div>
+        </div>
+
+        <!-- CHAOS CURSOR WORKSPACE -->
+        <div id="chaosWorkspace" class="workspace-panel hidden">
+          <div class="toolbar-row">
+            <button id="chaosStartBtn" class="btn primary" type="button">Start 4s Panic Capture</button>
+            <button id="chaosResetBtn" class="btn" type="button">Reset Radar</button>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="radarCanvas" class="radar-canvas" width="580" height="280"></canvas>
+            <div id="radarOverlayLabel" class="radar-overlay-label">Click Start or press inside pad</div>
+          </div>
+          <div class="telemetry-strip">
+            <span id="chaosTelemetry">Samples: 0 // Reversals: 0</span>
+            <span id="chaosTimerLabel">Remaining: 4.0s</span>
+          </div>
+        </div>
+
+        <!-- AUDIO WORKSPACE -->
+        <div id="audioWorkspace" class="workspace-panel hidden">
+          <canvas id="waveCanvas" class="wave-canvas" width="580" height="130"></canvas>
+          <div class="toolbar-row">
+            <div class="tool-group">
+              <button id="audioRecordBtn" class="btn primary" type="button">Record (Max 5s)</button>
+              <button id="audioPlayBtn" class="btn" type="button" disabled>Play Clip</button>
+            </div>
+            <button id="toggleFoleyBtn" class="link-btn" type="button">No mic? Type foley</button>
+          </div>
+          <audio id="audioPreviewPlayer" class="hidden"></audio>
+          <div id="foleyFallbackBox" class="foley-fallback-box hidden">
+            <label for="foleyTextInput" style="font-size: 0.8rem; color: var(--gray);">
+              Foley transcript (spell the exact sound you made):
+            </label>
+            <input id="foleyTextInput" class="field-input" type="text"
+              placeholder='e.g. "hhhuuuuuhhh-krrrk-BEEP-jammed-again"' maxlength="180" />
+          </div>
+          <div class="telemetry-strip">
+            <span id="audioTelemetry">Status: Ready // Duration: 0.0s</span>
+            <span>Mic or foley text backup</span>
+          </div>
+        </div>
+
+        <!-- WEBCAM WORKSPACE -->
+        <div id="webcamWorkspace" class="workspace-panel hidden">
+          <div id="webcamLiveGroup">
+            <div class="webcam-stage">
+              <video id="webcamVideo" class="webcam-video hidden" autoplay playsinline muted></video>
+              <img id="webcamPreview" class="webcam-preview hidden" alt="Captured expression" />
+              <div id="webcamPlaceholder" class="webcam-placeholder">
+                Enable camera, upload a photo, or switch to Emergency Sketch.
+              </div>
+              <div id="webcamCountdown" class="countdown-overlay hidden">3</div>
+            </div>
+            <div class="toolbar-row" style="margin-top: 0.6rem;">
+              <div class="tool-group">
+                <button id="webcamEnableBtn" class="btn" type="button">Enable Camera</button>
+                <button id="webcamSnapBtn" class="btn primary" type="button" disabled>Snap (3s)</button>
+                <button id="webcamInstantBtn" class="btn" type="button" disabled>Instant</button>
+                <button id="webcamRetakeBtn" class="btn hidden" type="button">Retake</button>
+              </div>
+              <div class="tool-group">
+                <label class="link-btn">
+                  Upload photo
+                  <input id="webcamUploadInput" type="file" accept="image/*" class="hidden" />
+                </label>
+                <button id="toggleWebcamSketchBtn" class="link-btn" type="button">Emergency sketch</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="webcamSketchFallback" class="workspace-panel hidden">
+            <div class="toolbar-row">
+              <span class="italic" style="font-size: 0.85rem; color: var(--gray);">
+                Emergency self-portrait: sketch your exact facial expression.
+              </span>
+              <div class="tool-group">
+                <button id="webcamSketchClearBtn" class="btn" type="button">Clear</button>
+                <button id="backToCameraBtn" class="link-btn" type="button">Back to camera</button>
+              </div>
+            </div>
+            <div class="canvas-frame">
+              <canvas id="webcamSketchCanvas" class="draw-canvas" width="580" height="270"></canvas>
+            </div>
+          </div>
+
+          <div class="telemetry-strip">
+            <span id="webcamTelemetry">Sensor: Standby</span>
+            <span>Images stay local except during judging</span>
+          </div>
+        </div>
+
+        <!-- ERROR BANNER -->
+        <div id="judgeErrorBanner" class="error-banner hidden">
+          <span id="judgeErrorText"></span>
+          <button id="fallbackDemoRoundBtn" class="btn" type="button">Judge via Demo Fallback</button>
+        </div>
+
+        <!-- VERDICT PANEL -->
+        <div id="verdictBox" class="verdict-box hidden">
+          <div class="verdict-top">
+            <span id="verdictStamp" class="verdict-stamp small-caps">pass</span>
+            <span id="verdictScore" class="verdict-score">84 / 100</span>
+          </div>
+          <p id="verdictRoast" class="verdict-roast"></p>
+          <p id="verdictEvidence" class="verdict-evidence"></p>
+          <div class="tool-group">
+            <button id="retryRoundBtn" class="btn" type="button">Retry Round</button>
+            <button id="nextRoundBtn" class="btn primary" type="button">Next Audit →</button>
+          </div>
+        </div>
+
+        <div id="submitFooter" class="card-footer">
+          <span id="footerModeNote" class="footer-note">Judge: Demo Simulator</span>
+          <button id="submitAuditBtn" class="btn primary" type="button">Submit for Interrogation</button>
+        </div>
+      </section>
+
+      <!-- STAGE 3: CERTIFICATE OF PROBABLE HUMANITY -->
+      <section id="certificateView" class="hidden">
+        <div class="cert-header">
+          <div>
+            <div class="small-caps" style="font-size: 0.78rem; color: var(--gray);">
+              bureau of human verification — final dossier
+            </div>
+            <h2 id="certArchetype">Caffeinated Raccoon in a Trench Coat</h2>
+            <div id="certMeta" class="cert-meta">Score: 82% // ID: BHV-4092-HMN</div>
+          </div>
+          <div id="certSeal" class="cert-seal human small-caps">probable human</div>
+        </div>
+
+        <p id="certSummary"></p>
+
+        <div id="certRoundsGrid" class="cert-grid"></div>
+
+        <div class="toolbar-row">
+          <button id="downloadCertBtn" class="btn primary" type="button">Download Certificate (PNG)</button>
+          <button id="playAgainBtn" class="btn" type="button">Re-Verify Another Human</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      reSoulcha — styled in Newsreader, ink, wine, and gold.
+    </footer>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <h2 id="settingsTitle">Verifier-9 Engine Settings</h2>
+      <p style="font-size: 0.85rem; color: var(--gray);">
+        Enter a Gemini API key for live multimodal judging, or leave blank for the built-in Demo Judge.
+      </p>
+
+      <div class="field-group">
+        <label for="apiKeyInput">Gemini API Key (optional)</label>
+        <input id="apiKeyInput" class="field-input" type="password" placeholder="AIza..." autocomplete="off" />
+      </div>
+
+      <div class="field-group">
+        <label for="modelSelect">Model Preset</label>
+        <select id="modelSelect" class="field-input">
+          <option value="gemini-4-hydrogen">gemini-4-hydrogen (Default)</option>
+          <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+          <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+          <option value="custom">Custom model ID...</option>
+        </select>
+      </div>
+
+      <div id="customModelGroup" class="field-group hidden">
+        <label for="customModelInput">Custom Model ID</label>
+        <input id="customModelInput" class="field-input" type="text" placeholder="e.g. gemini-4-hydrogen" />
+      </div>
+
+      <div class="toolbar-row" style="margin-top: 1rem;">
+        <button id="clearKeyBtn" class="link-btn wine" type="button">Use Demo Mode</button>
+        <div class="tool-group">
+          <button id="closeSettingsBtn" class="btn" type="button">Cancel</button>
+          <button id="saveSettingsBtn" class="btn primary" type="button">Save Engine</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+
+</html>
