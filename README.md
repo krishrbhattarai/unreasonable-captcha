@@ -1,6 +1,6 @@
 # The Unreasonable CAPTCHA
 
-This project won **1st prize** at **Building with Gemini (Fall 2026)**, hosted by the **Google Developer's Group at Southern Miss**.
+This project won **1st prize** at **Building with Gemini (Fall 2026)**, hosted by the **Google Developer Groups at Southern Miss**.
 
 ## How to Run
 
